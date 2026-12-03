@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ market.name }} forecast</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    {% for k, m in markets.items() %}<a href="{{ url_for('market', key=k) }}"{% if k == key %} aria-current="page"{% endif %}>{{ m.name }}</a>{% endfor %}
+  </nav>
+  {% if not page %}
+  <main><h1>Prices aren’t available right now</h1><p>Check your connection, then reload the page.</p></main>
+  {% else %}
+  {% set u = market.unit %}{% set c = page.chart %}{% set r = page.result %}
+  <main>
+    <h1>{{ "The " if not market.unit }}{{ market.name }} will probably be between <b>{{ u }}{{ page.end.low|price }}</b> and <b>{{ u }}{{ page.end.high|price }}</b> a year from now</h1>
+    <p>That is the model’s 80% range. The last month ended at {{ u }}{{ page.last|price }}.</p>
+
+    <figure id="chart" data-unit="{{ u }}">
+      <svg viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Five years of {{ market.name }} prices and a one-year forecast">
+        {% for l in c.lines %}<line class="grid" x1="0" x2="{{ c.right }}" y1="{{ l.y }}" y2="{{ l.y }}"/><text x="{{ c.right + 10 }}" y="{{ l.y + 5 }}">{{ l.value|price }}</text>{% endfor %}
+        {% for y in c.years %}<text x="{{ y.x }}" y="{{ c.height - 6 }}" text-anchor="middle">{{ y.label }}</text>{% endfor %}
+        <path class="range" d="{{ c.range }}"/>
+        <path class="past" d="{{ c.past }}"/>
+        <path class="future" d="{{ c.future }}"/>
+        <g class="marker" hidden><line y1="0" y2="{{ c.height - 30 }}"/><circle r="6"/></g>
+      </svg>
+      <output hidden></output>
+    </figure>
+
+    <section>
+      <h2>Can you trust it?</h2>
+      <p>Over the last two years, forecasts made three months ahead missed by {{ '%.1f'|format(r.error) }}% on average.
+        Simply assuming the price stays the same missed by {{ '%.1f'|format(r.naive_error) }}%, so the model
+        {% if r.error < r.naive_error * 0.97 %}did better{% elif r.error > r.naive_error * 1.03 %}did worse{% else %}was about as good{% endif %}.
+        It uses {{ r.model }}.</p>
+    </section>
+
+    <section>
+      <h2>A typical year</h2>
+      <p>The median change in each month since {{ page.since }}.</p>
+      <ol class="months">
+        {% for name, value in page.seasons %}
+        <li class="{{ 'up' if value >= 0 else 'down' }}"><div><i style="height: {{ (value|abs / page.tallest * 100)|round }}%"></i></div><b>{{ '%+.1f'|format(value) }}%</b>{{ name }}</li>
+        {% endfor %}
+      </ol>
+    </section>
+    <footer>Prices from <a href="https://fred.stlouisfed.org/series/{{ market.series }}">FRED</a>. For learning, not investment advice.</footer>
+  </main>
+  <script type="application/json" id="points">{{ c.points|tojson }}</script>
+  <script src="{{ url_for('static', filename='chart.js') }}"></script>
+  {% endif %}
+</body>
+</html>

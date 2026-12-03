@@ -1,0 +1,41 @@
+:root { --ink: #241a4d; --soft: #645c85; --range: #c9bdf2; --future: #6a45d8; --paper: #f1eef9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, "Segoe UI", sans-serif; }
+nav, main { max-width: 1040px; margin-inline: auto; padding-inline: 24px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 26px; padding-block: 24px; }
+nav a { color: var(--soft); text-decoration: none; padding-block: 4px; }
+nav a:hover, nav a[aria-current] { color: var(--ink); }
+nav a[aria-current] { font-weight: 650; box-shadow: 0 3px var(--future); }
+h1 { font-size: clamp(30px, 4.6vw, 50px); line-height: 1.15; font-weight: 400; letter-spacing: -.02em; max-width: 21em; margin: 36px 0 14px; text-wrap: balance; }
+h1 b { font-weight: 700; white-space: nowrap; }
+h2 { font-size: 25px; margin: 0 0 8px; }
+p { max-width: 42em; margin: 0; }
+section { margin-top: 64px; }
+
+figure { position: relative; margin: 48px 0 0; }
+svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+svg text { font-size: 15px; fill: var(--soft); }
+path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.grid { stroke: #ddd7ee; }
+.past { stroke: var(--ink); }
+.future { stroke: var(--future); }
+.range { fill: var(--range); opacity: .6; }
+.marker line { stroke: var(--soft); }
+.marker circle { fill: var(--future); stroke: var(--paper); stroke-width: 3; }
+output { position: absolute; top: -34px; background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 5px; font-size: 15px; white-space: nowrap; pointer-events: none; }
+[hidden] { display: none; }
+
+.months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; list-style: none; padding: 0; margin: 28px 0 0; text-align: center; font-size: 14px; color: var(--soft); }
+.months div { height: 110px; display: flex; align-items: end; }
+.months i { width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--future); }
+.months .down i { background: #e0793a; }
+.months b { display: block; color: var(--ink); margin-top: 6px; }
+footer { margin: 72px 0 40px; font-size: 14px; color: var(--soft); }
+footer a { color: inherit; }
+
+@media (max-width: 700px) {
+  .months { grid-template-columns: repeat(6, 1fr); }
+  .months div { height: 70px; }
+  svg text { font-size: 25px; }
+  svg text[text-anchor]:nth-of-type(even) { display: none; }
+}
