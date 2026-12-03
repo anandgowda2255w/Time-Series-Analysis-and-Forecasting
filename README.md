@@ -1,4 +1,6 @@
-# Market forecaster
+# Time Series Analysis and Forecasting
+
+時系列データ分析および予測モデル
 
 One-year forecasts for the S&P 500, Nasdaq, Nikkei 225, Bitcoin and Ethereum, with the range the price is likely to stay in.
 
