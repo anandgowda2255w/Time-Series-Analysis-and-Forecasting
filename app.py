@@ -38,6 +38,9 @@ def market(key: str):
         abort(404)
     try:
         page = analyse(key, int(time.time() // 86400))
+    except models.ForecastUnavailable as exc:
+        return render_template("index.html", markets=MARKETS, key=key, market=MARKETS[key], page=None,
+                               model_error=str(exc)), 503
     except requests.RequestException:
         return render_template("index.html", markets=MARKETS, key=key, market=MARKETS[key], page=None), 503
     return render_template("index.html", markets=MARKETS, key=key, market=MARKETS[key], page=page)
