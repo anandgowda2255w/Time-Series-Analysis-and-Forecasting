@@ -38,8 +38,23 @@ def fit(prices: pd.Series, spec):
         return ARIMA(np.log(prices), order=order, seasonal_order=seasonal, trend=trend).fit()
 
 
+class ForecastUnavailable(ValueError):
+    """No candidate produced a usable forecast model."""
+
+
 def choose(prices: pd.Series):
-    return min(CANDIDATES, key=lambda spec: fit(prices, spec).aic)
+    best, best_aic = None, np.inf
+    for spec in CANDIDATES:
+        try:
+            result = fit(prices, spec)
+            aic = result.aic
+        except (ValueError, ArithmeticError, np.linalg.LinAlgError):
+            continue
+        if result.mle_retvals.get("converged") and np.isfinite(aic) and aic < best_aic:
+            best, best_aic = spec, aic
+    if best is None:
+        raise ForecastUnavailable("No candidate converged with a finite AIC.")
+    return best
 
 
 def backtest(prices: pd.Series) -> tuple[float, float]:
