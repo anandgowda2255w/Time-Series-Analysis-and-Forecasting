@@ -12,7 +12,8 @@
     {% for k, m in markets.items() %}<a href="{{ url_for('market', key=k) }}"{% if k == key %} aria-current="page"{% endif %}>{{ m.name }}</a>{% endfor %}
   </nav>
   {% if not page %}
-  <main><h1>Prices aren’t available right now</h1><p>Check your connection, then reload the page.</p></main>
+  {% if model_error %}<main><h1>Forecast unavailable</h1><p>{{ model_error }}</p></main>
+  {% else %}<main><h1>Prices aren’t available right now</h1><p>Check your connection, then reload the page.</p></main>{% endif %}
   {% else %}
   {% set u = market.unit %}{% set c = page.chart %}{% set r = page.result %}
   <main>

@@ -59,3 +59,17 @@ def test_pages(prices, monkeypatch):
     monkeypatch.setattr(data, "load", offline)
     assert client.get("/nikkei").status_code == 503
     site.analyse.cache_clear()
+
+
+def test_selection_survives_failed_unconverged_and_nonfinite_candidates(monkeypatch, prices):
+    from types import SimpleNamespace
+    def trial(_, spec):
+        i = models.CANDIDATES.index(spec)
+        if i == 0:
+            raise np.linalg.LinAlgError("singular")
+        return SimpleNamespace(aic=np.nan if i == 2 else i, mle_retvals={"converged": i != 1})
+    monkeypatch.setattr(models, "fit", trial)
+    assert models.choose(prices) == models.CANDIDATES[3]
+    monkeypatch.setattr(models, "CANDIDATES", [])
+    with pytest.raises(models.ForecastUnavailable):
+        models.choose(prices)
